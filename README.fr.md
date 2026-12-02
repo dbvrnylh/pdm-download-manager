@@ -102,9 +102,10 @@ Laisse le dépôt à sa place : le navigateur charge l'extension depuis ce dossi
 |---|---|
 | Télécharger un fichier | Clique le lien comme d'habitude : PDM le reprend et ouvre son gestionnaire. |
 | Télécharger une vidéo | Survole le lecteur → **Télécharger cette vidéo** (dans ta qualité par défaut). |
-| Choisir la qualité | Survole le lecteur → **▾** à côté du bouton → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** ou **Audio seul (MP3/M4A)**. Ou icône PDM → **Vidéo de cette page**. |
+| Télécharger une chanson ou un podcast | Lance la lecture, puis icône PDM → **Médias détectés** (podcasts, fichiers audio) ou **Vidéo ou audio de cette page** (SoundCloud, Bandcamp… via yt-dlp, avec **Audio seul (MP3/M4A)**). |
+| Choisir la qualité | Survole le lecteur → **▾** à côté du bouton → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** ou **Audio seul (MP3/M4A)**. Ou icône PDM → **Vidéo ou audio de cette page**. |
 | Un média précis de la page | Icône PDM → **Médias détectés**, ou clic droit sur le lien → **Télécharger avec PDM**. |
-| Ajouter une adresse à la main | Gestionnaire → coller l'adresse → **Fichier** ou **Vidéo de la page** → **Ajouter**. |
+| Ajouter une adresse à la main | Gestionnaire → coller l'adresse → **Fichier** ou **Vidéo ou audio de la page** → **Ajouter**. |
 | Télécharger une liste de liens | Gestionnaire → **Importer une liste…**, ou `pdm-host add --file liens.txt`. Voir [ci-dessous](#télécharger-une-liste-de-liens). |
 | Télécharger plus tard (la nuit) | Gestionnaire → **Plus tard** sur un téléchargement, ou la case **Plus tard** à l'import d'une liste, ou `pdm-host add --later URL`. Il n'avance que pendant la plage horaire des **Réglages** ; le reste part tout de suite. |
 | Vérifier un fichier | Rien à faire quand la page affiche sa somme à côté du lien : PDM la relève au clic et vérifie le fichier. Sinon, gestionnaire → **Vérifier…** sur un téléchargement terminé → colle la somme du site (SHA-256, SHA-512, SHA-1 ou MD5). Pas celle que PDM affiche : comparé à lui-même, un fichier correspond toujours, et PDM la refuse. |
@@ -176,7 +177,7 @@ https://{dl1,dl2}.exemple.org/archive.zip
 Puis, au choix :
 
 - **Gestionnaire** → **Importer une liste…** → **Charger un fichier .txt…** (ou colle les liens dans la zone) →
-  **Fichier** ou **Vidéo de la page** → **Ajouter N téléchargements**.
+  **Fichier** ou **Vidéo ou audio de la page** → **Ajouter N téléchargements**.
 - **Terminal** : `~/.local/share/pdm/app/pdm-host add --file liens.txt` (`--video` pour des pages vidéo,
   `--quality 480` pour leur qualité, `--file -` pour lire l'entrée standard).
 
@@ -197,9 +198,9 @@ Bon à savoir :
 - Relancer la même liste n'ajoute que les nouveaux liens : ceux déjà dans le gestionnaire **avec le même type** (et,
   pour une vidéo, la même qualité) sont sautés, même en échec (utilise **Réessayer**). Pour retélécharger un fichier terminé, **retire**-le d'abord
   du gestionnaire. Le même lien avec l'autre type, en revanche, est bien ajouté.
-- Le type (**Fichier** ou **Vidéo de la page**), comme la qualité des vidéos, vaut pour toute la liste. Pour mélanger fichiers directs et pages
+- Le type (**Fichier** ou **Vidéo ou audio de la page**), comme la qualité des vidéos, vaut pour toute la liste. Pour mélanger fichiers directs et pages
   YouTube, fais deux imports. Une page vidéo importée en **Fichier** passe en *Échec* avec la raison
-  « page web reçue au lieu d'un fichier » : rien n'est enregistré, réimporte-la en **Vidéo de la page**.
+  « page web reçue au lieu d'un fichier » : rien n'est enregistré, réimporte-la en **Vidéo ou audio de la page**.
 - Depuis le gestionnaire, PDM transmet les cookies de chaque site (fichiers réservés aux membres…). Depuis le
   terminal, il n'a pas accès au navigateur : pas de cookies.
 - 1000 liens au maximum par import et 1 Mo pour le fichier : découpe une liste plus longue. Le gestionnaire

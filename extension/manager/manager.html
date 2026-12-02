@@ -18,7 +18,7 @@
         <input id="add-url" type="url" placeholder="Coller une adresse à télécharger…" required />
         <select id="add-kind" aria-label="Type de téléchargement">
           <option value="file">Fichier</option>
-          <option value="video">Vidéo de la page</option>
+          <option value="video">Vidéo ou audio de la page</option>
         </select>
         <button type="submit" class="primary">Ajouter</button>
       </form>
@@ -77,7 +77,7 @@
           </li>
           <li>
             <strong>Fichier</strong> pour des liens directs (.zip, .iso, .pdf…),
-            <strong>Vidéo de la page</strong> pour des pages YouTube ou d’autres sites vidéo.
+            <strong>Vidéo ou audio de la page</strong> pour des pages YouTube, SoundCloud ou d’autres sites de vidéo et de musique.
             Le choix vaut pour toute la liste, comme la qualité des vidéos : pour une liste mélangée, fais deux imports.
             Une page vidéo importée en « Fichier » passe en échec, sans rien enregistrer.
           </li>
@@ -105,7 +105,7 @@
           <input id="import-file" type="file" accept=".txt,text/plain" hidden />
           <select id="import-kind" aria-label="Type de téléchargement pour toute la liste">
             <option value="file">Fichier</option>
-            <option value="video">Vidéo de la page</option>
+            <option value="video">Vidéo ou audio de la page</option>
           </select>
           <select id="import-quality" aria-label="Qualité des vidéos de la liste" hidden></select>
           <label class="import-later">

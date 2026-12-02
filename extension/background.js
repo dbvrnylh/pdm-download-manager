@@ -276,7 +276,7 @@ async function grabVideo({ pageUrl, src, title, preset }, tabId) {
     await openManagerIfWanted();
     return { ok: true };
   }
-  if (!client) throw new Error('installe le moteur PDM pour les vidéos en streaming');
+  if (!client) throw new Error('installe le moteur PDM pour les flux vidéo et audio');
   if (!client.info.tools.ytdlp) throw new Error('yt-dlp n’est pas installé (voir install.sh)');
   const detected = tabId == null ? [] : await getMedia(tabId);
   const stream = detected.toReversed().find((m) => m.kind === 'hls' || m.kind === 'dash');
@@ -361,7 +361,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   });
   chrome.contextMenus.create({
     id: MENU_VIDEO,
-    title: 'Télécharger la vidéo de cette page (PDM)',
+    title: 'Télécharger la vidéo ou l’audio de cette page (PDM)',
     contexts: ['page', 'video', 'frame'],
     documentUrlPatterns: ['http://*/*', 'https://*/*'],
   });

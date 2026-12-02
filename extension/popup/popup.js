@@ -49,7 +49,7 @@ function setEngineStatus(state, text) {
   engineStatus.textContent = text;
 }
 
-// ─── Vidéo de la page (yt-dlp) ─────────────────────────────────────────────
+// ─── Vidéo ou audio de la page (yt-dlp) ────────────────────────────────────
 
 function showPageVideo() {
   const section = document.getElementById('page-video');

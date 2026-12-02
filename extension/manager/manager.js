@@ -913,7 +913,7 @@ function shorten(text, max = 60) {
 // Ce qui sera vraiment ajouté : les liens valides de la zone de texte, moins
 // ceux que le moteur a déjà avec le même type et, pour une vidéo, la même
 // qualité. Relancer la même liste n'ajoute que les nouveaux ; une page vidéo
-// refusée en « Fichier » peut revenir en « Vidéo de la page », et une vidéo
+// refusée en « Fichier » peut revenir en « Vidéo ou audio de la page », et une vidéo
 // en 480p après la 720p (fichier « [480p] » distinct).
 function importPlan() {
   const parsed = parseLinkList(importText.value);
@@ -1024,7 +1024,7 @@ importQuality.replaceChildren(
   }),
 );
 
-// La qualité ne concerne que les vidéos : elle apparaît avec « Vidéo de la page ».
+// La qualité ne concerne que les vidéos : elle apparaît avec « Vidéo ou audio de la page ».
 function updateImportQuality() {
   importQuality.hidden = importKind.value !== 'video';
 }

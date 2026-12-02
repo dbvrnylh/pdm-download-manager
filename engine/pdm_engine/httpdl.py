@@ -318,7 +318,7 @@ def probe(job, timeout=TIMEOUT):
         # serait enregistrée et affichée comme « Terminé ».
         if job.source == "list":
             resp.close()
-            raise Rejected("page web reçue au lieu d'un fichier : pour une vidéo, choisis « Vidéo de la page »")
+            raise Rejected("page web reçue au lieu d'un fichier : pour une vidéo ou un son, choisis « Vidéo ou audio de la page »")
 
     size, resumable, full = None, False, resp.status == 200
     if resp.status == 206:

@@ -261,6 +261,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   into MP3, as before. Re-encoding AAC into MP3 lost quality and made a bigger file for nothing. yt-dlp picks
   its rule by the extension of the file it got, not by its codec, hence a rule for `.m4a`, `.mp4` and `.aac`.
   The quality is now called **Audio seul (MP3/M4A)**, and the step shown while it runs **Extraction du son…**.
+- Pages of music and podcasts are named as such. **Vidéo de cette page** in the popup is now **Vidéo ou audio de
+  cette page** (SoundCloud, Bandcamp and the like already worked through yt-dlp, but nothing said so), the
+  right-click entry **Télécharger la vidéo ou l’audio de cette page (PDM)**, and the manager's **Vidéo de la
+  page** **Vidéo ou audio de la page**. The README says how to download a song or a podcast.
 - The manager shows every download, not only the last 300. A message from the engine to Chrome is capped at
   1 MB, so the engine sends its list page by page (512 KB of JSON at most, newest first); the manager loads
   them all after the first, and shows 200 rows at a time with **Afficher plus**. The cursor of a page is the

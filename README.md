@@ -103,9 +103,10 @@ Keep the repository where it is: the browser loads the extension from it.
 |---|---|
 | Download a file | Click the link as usual — PDM takes over and opens its manager. |
 | Download a video | Hover the player → **Télécharger cette vidéo** (in your default quality). |
-| Pick the quality | Hover the player → **▾** next to the button → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** or **Audio seul (MP3/M4A)**. Or PDM icon → **Vidéo de cette page**. |
+| Download a song or a podcast | Play it, then PDM icon → **Médias détectés** (podcasts, audio files) or **Vidéo ou audio de cette page** (SoundCloud, Bandcamp… through yt-dlp, with **Audio seul (MP3/M4A)**). |
+| Pick the quality | Hover the player → **▾** next to the button → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** or **Audio seul (MP3/M4A)**. Or PDM icon → **Vidéo ou audio de cette page**. |
 | Grab a specific media file | PDM icon → **Médias détectés**, or right-click a link → **Télécharger avec PDM**. |
-| Add a URL by hand | Manager → paste the address → **Fichier** or **Vidéo de la page** → **Ajouter**. |
+| Add a URL by hand | Manager → paste the address → **Fichier** or **Vidéo ou audio de la page** → **Ajouter**. |
 | Download a list of links | Manager → **Importer une liste…**, or `pdm-host add --file links.txt`. See [below](#downloading-a-list-of-links). |
 | Download later (at night) | Manager → **Plus tard** on a download, or the **Plus tard** box when importing a list, or `pdm-host add --later URL`. It only progresses during the time window of **Réglages**; the rest starts right away. |
 | Verify a file | Nothing to do when the page shows its checksum next to the link: PDM picks it up on click and checks the file. Otherwise, Manager → **Vérifier…** on a finished download → paste the site's checksum (SHA-256, SHA-512, SHA-1 or MD5). Not the one PDM shows: compared with itself, a file always matches, and PDM refuses it. |
@@ -176,7 +177,7 @@ https://{dl1,dl2}.example.org/archive.zip
 Then either:
 
 - **Manager** → **Importer une liste…** → **Charger un fichier .txt…** (or paste the links into the box) →
-  **Fichier** or **Vidéo de la page** → **Ajouter N téléchargements**.
+  **Fichier** or **Vidéo ou audio de la page** → **Ajouter N téléchargements**.
 - **Terminal**: `~/.local/share/pdm/app/pdm-host add --file links.txt` (`--video` for video pages,
   `--quality 480` for their quality, `--file -` to read standard input).
 
@@ -197,9 +198,9 @@ Good to know:
 - Importing the same list again only adds the new links: those already in the manager **with the same type** (and, for
   videos, the same quality) are skipped, even failed ones (use **Réessayer**). To download a finished file again, **remove** it from the manager
   first. The same link with the other type, however, is added.
-- The type (**Fichier** or **Vidéo de la page**), like the video quality, applies to the whole list. To mix direct files and YouTube
+- The type (**Fichier** or **Vidéo ou audio de la page**), like the video quality, applies to the whole list. To mix direct files and YouTube
   pages, import twice. A video page imported as **Fichier** fails with "page web reçue au lieu d'un fichier"
-  (a web page instead of a file): nothing is saved, import it again as **Vidéo de la page**.
+  (a web page instead of a file): nothing is saved, import it again as **Vidéo ou audio de la page**.
 - From the manager, PDM forwards each site's cookies (members-only files…). From the terminal it has no access
   to the browser: no cookies.
 - At most 1000 links per import and 1 MB for the file: split a longer list. The manager shows every download,

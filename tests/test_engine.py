@@ -789,7 +789,7 @@ class EngineTest(unittest.TestCase):
         # Un lien de page (vidéo YouTube…) importé en « Fichier » : échec clair, aucun fichier créé.
         job = self.add("/html", source="list")
         job = self.wait(job.id, {"failed"})
-        self.assertIn("Vidéo de la page", job.error)
+        self.assertIn("Vidéo ou audio de la page", job.error)
         self.assertIsNone(job.path)
         # Ajoutée à la main, la même page reste téléchargeable : c'est un choix explicite.
         manual = self.wait(self.add("/html", source="manual").id, {"completed"})

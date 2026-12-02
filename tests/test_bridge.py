@@ -215,7 +215,7 @@ class BridgeTest(unittest.TestCase):
         self.assertIn("0 ajouté(s) · 2 déjà dans la liste", again.stdout)
         self.assertEqual(len(chrome.request({"type": "list"})["jobs"]), 2)
 
-        # Une page refusée en « Fichier » peut revenir en « Vidéo de la page » :
+        # Une page refusée en « Fichier » peut revenir en « Vidéo ou audio de la page » :
         # même lien, autre type, ce n'est pas un doublon.
         page = self.downloads.parent / "page.txt"
         page.write_text(self.base + "/html\n")
