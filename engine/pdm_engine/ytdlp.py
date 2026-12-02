@@ -90,6 +90,25 @@ def is_manifest(url):
     return urlparse(url).path.lower().endswith((".m3u8", ".mpd"))
 
 
+def has_moving_picture(path, ffprobe):
+    """Le fichier contient-il de la vidéo ? None si ffprobe ne peut pas le dire.
+
+    Une pochette d'album est aussi une piste vidéo, mais d'une seule image,
+    marquée « attached_pic » : elle ne fait pas d'une chanson une vidéo.
+    """
+    if not ffprobe:
+        return None
+    try:
+        out = subprocess.run(
+            [ffprobe, "-v", "error", "-select_streams", "v",
+             "-show_entries", "stream_disposition=attached_pic", "-of", "csv=p=0", str(path)],
+            capture_output=True, text=True, timeout=30, check=True,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return "0" in out.split()  # une piste vidéo qui n'est pas une pochette
+
+
 def subtitle_patterns(langs):
     """« fr,es » → « fr(-.*)?,es(-.*)? ».
 
@@ -227,6 +246,7 @@ class YtdlpDownload:
             raise DownloadError(message)
         size = None
         if self.final_path:
+            self.final_path = self._file_by_content(self.final_path)
             self.job.path = self.final_path
             self.job.filename = os.path.basename(self.final_path)
             try:
@@ -351,11 +371,60 @@ class YtdlpDownload:
         return (self.with_subtitles and self.config["subtitles"] and bool(self.tools.ffmpeg)
                 and self.job.preset != "audio")
 
+    def _folder(self, category):
+        """Dossier de la catégorie ("audio" ou "video"), "" si le rangement par catégorie est coupé."""
+        return self.config.folder_of(category) if self.config["categorize"] else ""
+
+    def _planned(self):
+        """Catégorie supposée avant le téléchargement, d'après la qualité demandée."""
+        return "audio" if self.job.preset == "audio" else "video"
+
+    def _kind_of(self, path):
+        """« audio » ou « video » : ce que contient vraiment le fichier final, None si autre chose.
+
+        Un .mp4 ou un .webm peut ne contenir que du son : un flux HLS de SoundCloud
+        donné tel quel à yt-dlp arrive en .mp4, yt-dlp n'en sachant rien. Là, seul
+        ffprobe le dit ; sans lui, on s'en tient à l'extension.
+        """
+        category = self.config.category_for(os.path.basename(path))[0]
+        if category == "video" and has_moving_picture(path, self.tools.ffprobe) is False:
+            return "audio"
+        return category if category in ("audio", "video") else None
+
+    def _file_by_content(self, path):
+        """Range le fichier final selon son contenu. Renvoie son chemin.
+
+        Le dossier passé à yt-dlp est choisi avant que le format soit connu,
+        d'après la qualité demandée. Or « Meilleure qualité » sur un site de
+        musique (SoundCloud, Bandcamp…) ne donne que du son, et « Audio seul »
+        sans ffmpeg peut se rabattre sur une vidéo. Le fichier change alors de
+        dossier : un simple renommage, c'est le même disque.
+        """
+        kind = self._kind_of(path)
+        if kind is None:
+            return path
+        self.job.category = kind
+        folder = self._folder(kind)
+        if folder == self._folder(self._planned()):
+            return path
+        try:
+            destination = target_dir(self.config, folder) / os.path.basename(path)
+            if destination.exists():
+                # yt-dlp l'aurait réutilisé, s'il avait su dans quel dossier le chercher.
+                log.info("%s : déjà présent dans cette qualité, la nouvelle copie est effacée", destination)
+                os.unlink(path)
+            else:
+                os.replace(path, destination)
+        except (DownloadError, OSError) as e:
+            # Mal rangé vaut mieux que perdu : le téléchargement reste réussi.
+            log.warning("%s : impossible de le ranger dans %s (%s)", path, folder, e)
+            return path
+        return str(destination)
+
     def _command(self):
         job, tools = self.job, self.tools
         audio_only = job.preset == "audio"
-        folder = self.config.folder_of("audio" if audio_only else "video") if self.config["categorize"] else ""
-        directory = target_dir(self.config, folder)
+        directory = target_dir(self.config, self._folder(self._planned()))
         base = self.config.download_dir()
 
         # La résolution obtenue dans le nom (« Titre [720p].mp4 ») : sinon deux

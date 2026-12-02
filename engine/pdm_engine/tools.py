@@ -53,6 +53,7 @@ class Tools:
         self.ytdlp_version = None
         self.ytdlp_source = None  # "config", "pdm" (copie mise à jour par PDM) ou "system"
         self.ffmpeg = None
+        self.ffprobe = None  # livré avec ffmpeg : dit si un fichier contient de l'image
         self.zenity = None  # sélecteurs de dossier du bureau : GNOME…
         self.kdialog = None  # … et KDE
         self.deno = None
@@ -72,6 +73,7 @@ class Tools:
     def refresh(self):
         try:
             self.ffmpeg = _which("ffmpeg")
+            self.ffprobe = _which("ffprobe")
             self.zenity = _which("zenity")
             self.kdialog = _which("kdialog")
             self.deno = _which("deno")

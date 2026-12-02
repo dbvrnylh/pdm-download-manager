@@ -285,6 +285,13 @@ versions follow [Semantic Versioning](https://semver.org/).
   certificate.
 
 ### Fixed
+- Music from yt-dlp is filed under Music, not Videos. The folder was picked from the quality asked for, before
+  yt-dlp knew the format: "Best quality" on a music site (SoundCloud, Bandcamp…) or on a sound-only HLS stream
+  gave a song in Videos, and "Audio only" without ffmpeg could put a video in Music. Once downloaded, the file
+  now goes to the folder of what it holds, by its extension, and for an `.mp4` or a `.webm` by `ffprobe`
+  (shipped with ffmpeg): a SoundCloud stream handed to yt-dlp as is arrives as an `.mp4` with no picture, and an
+  album cover is a picture track that does not make a song a video. The same song asked for twice is reused, not
+  saved again as "(1)".
 - The idle engine still quit right after its last download when its client had come and gone between two of
   its idleness checks (Chrome opened, a download added, Chrome closed): no check had seen it busy, so it
   counted itself idle since it started, or since an earlier check. Idleness now starts after the last client

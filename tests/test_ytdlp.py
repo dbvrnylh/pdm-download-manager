@@ -23,10 +23,11 @@ import fixture_server as fx  # noqa: E402
 from pdm_engine.config import QUALITIES, Config  # noqa: E402
 from pdm_engine.engine import Engine, Job  # noqa: E402
 from pdm_engine.tools import Tools  # noqa: E402
-from pdm_engine.ytdlp import PRESETS, VIDEO_ONLY, YtdlpDownload, pick_audio_tracks  # noqa: E402
+from pdm_engine.ytdlp import PRESETS, VIDEO_ONLY, YtdlpDownload, has_moving_picture, pick_audio_tracks  # noqa: E402
 
 YTDLP = os.environ.get("PDM_TEST_YTDLP") or shutil.which("yt-dlp")
 FFMPEG = shutil.which("ffmpeg")
+FFPROBE = shutil.which("ffprobe")
 
 
 def ffprobe(path):
@@ -123,6 +124,13 @@ class YtdlpTest(unittest.TestCase):
         (multi / "master-es-absent.m3u8").write_text(MULTI_MASTER.format(
             extra='#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="espagnol",LANGUAGE="es",URI="absent.m3u8"\n'),
             encoding="utf-8")
+        # Un son seul en HLS, comme chez SoundCloud : rien ne dit à yt-dlp que c'est de la musique.
+        (www / "son").mkdir()
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+             "-c:a", "aac", "-f", "hls", "-hls_time", "2", "-hls_playlist_type", "vod",
+             "-hls_segment_filename", str(www / "son" / "s%03d.ts"), str(www / "son" / "index.m3u8")],
+            check=True)
         cls.server = fx.start(static_dir=str(www))
         cls.base = f"http://127.0.0.1:{cls.server.server_port}"
 
@@ -178,6 +186,20 @@ class YtdlpTest(unittest.TestCase):
         self.assertEqual(path.suffix, ".mp3")
         self.assertEqual(path.parent.name, "Musique")
         self.assertEqual(ffprobe(path)[1], ["audio"])
+
+    def test_music_in_best_quality_goes_to_the_music_folder(self):
+        # « Meilleure qualité » demandée, du son seul reçu : le dossier suit le contenu, pas la qualité.
+        spec = {"kind": "ytdlp", "url": self.base + "/son/index.m3u8", "title": "Un son"}
+        job = self.wait(self.engine.add(dict(spec)).id, {"completed", "failed"})
+        self.assertEqual(job.status, "completed", job.error)
+        path = Path(job.path)
+        self.assertEqual((path.parent.name, job.category), ("Musique", "audio"))
+        self.assertEqual(ffprobe(path)[1], ["audio"])
+        # Une 2e fois : le même fichier, pas un « Un son (1) » à côté.
+        again = self.wait(self.engine.add(dict(spec)).id, {"completed", "failed"})
+        self.assertEqual((again.status, again.path, again.size), ("completed", job.path, path.stat().st_size))
+        self.assertEqual([p.name for p in path.parent.iterdir()], [path.name])
+        self.assertEqual(list((self.downloads / "Videos").iterdir()), [])
 
     def test_pause_resume_then_cancel_cleans_up(self):
         job = self.engine.add({"kind": "ytdlp", "url": self.base + "/slow/hls/index.m3u8", "title": "lent"})
@@ -375,6 +397,31 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(command[command.index("--user-agent") + 1], "NavigateurUA")
         self.assertEqual(command[command.index("--referer") + 1], "https://site.example/")
         self.assertIn("Cookie:session=1", command)
+
+
+@unittest.skipUnless(FFMPEG and FFPROBE, "ffmpeg et ffprobe nécessaires")
+class PictureTest(unittest.TestCase):
+    """Son ou vidéo : d'après ce que le fichier contient, pas d'après son extension."""
+
+    def make(self, name, *args):
+        path = Path(tempfile.mkdtemp(prefix="pdm-pic-", dir=os.environ.get("PDM_TEST_TMP"))) / name
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args, str(path)], check=True)
+        return path
+
+    def test_sound_cover_and_film(self):
+        tone = ["-f", "lavfi", "-i", "sine=duration=1"]
+        sound = self.make("son.mp4", *tone, "-c:a", "aac")
+        cover = self.make("pochette.png", "-f", "lavfi", "-i", "testsrc=size=64x64", "-frames:v", "1")
+        album = self.make("chanson.m4a", "-i", str(sound), "-i", str(cover), "-map", "0", "-map", "1",
+                          "-c:a", "copy", "-c:v", "png", "-disposition:v:0", "attached_pic")
+        film = self.make("film.mp4", "-f", "lavfi", "-i", "testsrc=duration=1:size=64x64", *tone,
+                         "-c:v", "libx264", "-c:a", "aac", "-shortest")
+        self.assertIs(has_moving_picture(sound, FFPROBE), False)
+        self.assertIs(has_moving_picture(album, FFPROBE), False)  # une pochette n'est pas une vidéo
+        self.assertIs(has_moving_picture(film, FFPROBE), True)
+        # Sans ffprobe, ou un fichier illisible : on ne sait pas, on ne devine pas.
+        self.assertIsNone(has_moving_picture(film, None))
+        self.assertIsNone(has_moving_picture(film.with_name("absent.mp4"), FFPROBE))
 
 
 class AudioTracksTest(unittest.TestCase):
