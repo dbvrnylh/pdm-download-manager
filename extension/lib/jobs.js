@@ -10,7 +10,7 @@ export const PRESETS = [
   { id: '1080', label: '1080p' },
   { id: '720', label: '720p (moyenne)' },
   { id: '480', label: '480p (petite)' },
-  { id: 'audio', label: 'Audio seul (MP3)' },
+  { id: 'audio', label: 'Audio seul (MP3/M4A)' },
 ];
 
 // Identifiant choisi par l'extension : elle peut ainsi annuler une demande

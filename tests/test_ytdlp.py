@@ -47,6 +47,14 @@ def subtitle_langs(path):
     return out.split()
 
 
+def audio_codec(path):
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name",
+         "-of", "csv=p=0", str(path)], capture_output=True, text=True,
+    ).stdout
+    return out.strip()
+
+
 VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:04.000\n{}\n"
 
 
@@ -131,6 +139,9 @@ class YtdlpTest(unittest.TestCase):
              "-c:a", "aac", "-f", "hls", "-hls_time", "2", "-hls_playlist_type", "vod",
              "-hls_segment_filename", str(www / "son" / "s%03d.ts"), str(www / "son" / "index.m3u8")],
             check=True)
+        # Une chanson en Opus, le son que YouTube donne le plus souvent.
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=4",
+                        "-c:a", "libopus", str(www / "chanson.webm")], check=True)
         cls.server = fx.start(static_dir=str(www))
         cls.base = f"http://127.0.0.1:{cls.server.server_port}"
 
@@ -178,14 +189,24 @@ class YtdlpTest(unittest.TestCase):
         self.assertTrue(Path(job.path).exists())
         self.assertAlmostEqual(ffprobe(job.path)[0], 10, delta=1)
 
-    def test_audio_only_preset_makes_mp3(self):
-        job = self.engine.add({"kind": "ytdlp", "url": self.base + "/lecteur.html", "preset": "audio"})
-        job = self.wait(job.id, {"completed", "failed"})
+    def audio_only(self, url):
+        job = self.wait(self.engine.add({"kind": "ytdlp", "url": url, "preset": "audio"}).id, {"completed", "failed"})
         self.assertEqual(job.status, "completed", job.error)
         path = Path(job.path)
-        self.assertEqual(path.suffix, ".mp3")
-        self.assertEqual(path.parent.name, "Musique")
-        self.assertEqual(ffprobe(path)[1], ["audio"])
+        self.assertEqual((path.parent.name, ffprobe(path)[1]), ("Musique", ["audio"]))
+        return path
+
+    def test_audio_only_keeps_aac_without_reencoding(self):
+        # Le son AAC d'une vidéo, ou d'un flux sans image reçu en .mp4 (SoundCloud) : copié tel quel en .m4a.
+        for url in (self.base + "/lecteur.html", self.base + "/son/index.m3u8"):
+            with self.subTest(url=url):
+                path = self.audio_only(url)
+                self.assertEqual((path.suffix, audio_codec(path)), (".m4a", "aac"))
+
+    def test_audio_only_turns_other_sounds_into_mp3(self):
+        # Opus, Vorbis… se lisent moins partout : convertis en MP3, comme promis.
+        path = self.audio_only(self.base + "/chanson.webm")
+        self.assertEqual((path.suffix, audio_codec(path)), (".mp3", "mp3"))
 
     def test_music_in_best_quality_goes_to_the_music_folder(self):
         # « Meilleure qualité » demandée, du son seul reçu : le dossier suit le contenu, pas la qualité.
@@ -355,6 +376,12 @@ class CommandTest(unittest.TestCase):
         audio = self.runner("https://www.youtube.com/watch?v=abc", preset="audio", categories=categories)._command()
         self.assertTrue(video[video.index("-P") + 1].endswith("/Films"))
         self.assertTrue(audio[audio.index("-P") + 1].endswith("/Sons"))
+
+    def test_audio_only_converts_only_what_does_not_play_everywhere(self):
+        # yt-dlp lit la règle d'après l'extension : l'AAC arrive en .m4a, en .mp4 ou en .aac.
+        command = self.command("https://soundcloud.com/artiste/titre", preset="audio")
+        self.assertEqual(command[command.index("--audio-format") + 1], "m4a>m4a/mp4>m4a/aac>m4a/mp3")
+        self.assertNotIn("-x", self.command("https://soundcloud.com/artiste/titre", preset="audio", ffmpeg=None))
 
     def test_speed_limit_share_and_one_fragment_at_a_time(self):
         runner = self.runner("https://cdn.example/live/master.m3u8")

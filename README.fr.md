@@ -41,7 +41,9 @@ dans l'esprit d'Internet Download Manager — pour Chrome, Chromium, Brave, Edge
   tout vérifier. Avec les sommes de chaque morceau (`.meta4`), un morceau faux est retéléchargé seul.
 - **Vidéos en un clic.** Un bouton « Télécharger cette vidéo » apparaît sur les lecteurs ; la popup liste les
   médias détectés ; YouTube et des centaines de sites passent par [yt-dlp](https://github.com/yt-dlp/yt-dlp),
-  avec choix de la qualité (meilleure, 1080p, 720p, 480p, MP3). Les flux HLS/DASH sont assemblés en un seul MP4.
+  avec choix de la qualité (meilleure, 1080p, 720p, 480p, audio seul). Les flux HLS/DASH sont assemblés en un
+  seul MP4. L'audio seul garde tel quel un son AAC ou MP3, sans réencodage, et convertit le reste (Opus,
+  Vorbis…) en MP3.
 - **Rangement automatique** dans `Videos/`, `Musique/`, `Documents/`, `Archives/`, `Programmes/`, `Images/`,
   et `Generique/` pour le reste, selon l'extension ; extensions et nom de dossier modifiables pour chaque catégorie. File d'attente, notifications du bureau, clic droit « Télécharger avec PDM ».
 - **Ta file, à ta façon.** Fais glisser les téléchargements en attente dans l'ordre où ils doivent partir, donne à
@@ -100,7 +102,7 @@ Laisse le dépôt à sa place : le navigateur charge l'extension depuis ce dossi
 |---|---|
 | Télécharger un fichier | Clique le lien comme d'habitude : PDM le reprend et ouvre son gestionnaire. |
 | Télécharger une vidéo | Survole le lecteur → **Télécharger cette vidéo** (dans ta qualité par défaut). |
-| Choisir la qualité | Survole le lecteur → **▾** à côté du bouton → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** ou **Audio seul (MP3)**. Ou icône PDM → **Vidéo de cette page**. |
+| Choisir la qualité | Survole le lecteur → **▾** à côté du bouton → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** ou **Audio seul (MP3/M4A)**. Ou icône PDM → **Vidéo de cette page**. |
 | Un média précis de la page | Icône PDM → **Médias détectés**, ou clic droit sur le lien → **Télécharger avec PDM**. |
 | Ajouter une adresse à la main | Gestionnaire → coller l'adresse → **Fichier** ou **Vidéo de la page** → **Ajouter**. |
 | Télécharger une liste de liens | Gestionnaire → **Importer une liste…**, ou `pdm-host add --file liens.txt`. Voir [ci-dessous](#télécharger-une-liste-de-liens). |

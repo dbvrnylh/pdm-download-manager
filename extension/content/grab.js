@@ -28,7 +28,7 @@
     ['1080', '1080p'],
     ['720', '720p (moyenne)'],
     ['480', '480p (petite)'],
-    ['audio', 'Audio seul (MP3)'],
+    ['audio', 'Audio seul (MP3/M4A)'],
   ];
 
   const videos = new Set();

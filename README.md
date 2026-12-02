@@ -42,7 +42,8 @@ in the spirit of Internet Download Manager — for Chrome, Chromium, Brave, Edge
   With the checksum of each piece (`.meta4`), a wrong piece is downloaded again alone.
 - **Videos in one click.** A "download this video" button appears on players; the popup lists detected media;
   YouTube and hundreds of sites are supported through [yt-dlp](https://github.com/yt-dlp/yt-dlp), with quality
-  presets (best, 1080p, 720p, 480p, MP3). HLS/DASH streams are merged into a single MP4.
+  presets (best, 1080p, 720p, 480p, audio only). HLS/DASH streams are merged into a single MP4. Audio only
+  keeps AAC and MP3 sound as it is, without re-encoding, and turns the rest (Opus, Vorbis…) into MP3.
 - **Organized.** Files are sorted into `Videos/`, `Musique/`, `Documents/`, `Archives/`, `Programmes/`,
   `Images/` and `Generique/` for the rest, by extension; each category's extensions and folder name can be edited. Download queue, desktop notifications, right-click "Télécharger avec PDM".
 - **Your queue, your way.** Drag waiting downloads into the order they should start, give one download its own
@@ -102,7 +103,7 @@ Keep the repository where it is: the browser loads the extension from it.
 |---|---|
 | Download a file | Click the link as usual — PDM takes over and opens its manager. |
 | Download a video | Hover the player → **Télécharger cette vidéo** (in your default quality). |
-| Pick the quality | Hover the player → **▾** next to the button → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** or **Audio seul (MP3)**. Or PDM icon → **Vidéo de cette page**. |
+| Pick the quality | Hover the player → **▾** next to the button → **Meilleure qualité**, **1080p**, **720p (moyenne)**, **480p (petite)** or **Audio seul (MP3/M4A)**. Or PDM icon → **Vidéo de cette page**. |
 | Grab a specific media file | PDM icon → **Médias détectés**, or right-click a link → **Télécharger avec PDM**. |
 | Add a URL by hand | Manager → paste the address → **Fichier** or **Vidéo de la page** → **Ajouter**. |
 | Download a list of links | Manager → **Importer une liste…**, or `pdm-host add --file links.txt`. See [below](#downloading-a-list-of-links). |

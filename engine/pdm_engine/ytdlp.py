@@ -32,6 +32,12 @@ PRESETS = {
     "480": ("bv*[height<=480]+ba/b[height<=480]/b", "b[height<=480]/b"),
     "audio": ("ba/b", "ba/b"),
 }
+# « Audio seul » : un son AAC ou MP3 se lit partout, il est gardé tel quel (l'AAC
+# passe juste dans un .m4a, sans réencodage ni perte). Le reste (Opus, Vorbis…)
+# devient du MP3. yt-dlp choisit la règle d'après l'extension du fichier reçu,
+# pas d'après son codec : l'AAC arrive en .m4a, en .mp4 (le son d'une vidéo, un
+# flux sans image) ou en .aac ; la dernière règle, sans « > », prend tout le reste.
+AUDIO_FORMAT = "m4a>m4a/mp4>m4a/aac>m4a/mp3"
 # La vidéo seule, quand on choisit soi-même les pistes audio à lui ajouter.
 VIDEO_ONLY = {"best": "bv", "1080": "bv[height<=1080]", "720": "bv[height<=720]", "480": "bv[height<=480]"}
 SORT = "res,ext:mp4:m4a"  # à qualité égale, MP4/M4A : le fichier se lit partout
@@ -309,7 +315,7 @@ class YtdlpDownload:
         return True
 
     def _wants_audio_tracks(self):
-        # Il faut ffmpeg pour assembler les pistes ; un MP3 n'en garde qu'une.
+        # Il faut ffmpeg pour assembler les pistes ; l'audio seul n'en garde qu'une.
         return self.config["audioTracks"] and bool(self.tools.ffmpeg) and self.job.preset != "audio"
 
     def _analyse(self):
@@ -367,7 +373,7 @@ class YtdlpDownload:
             self.info_path = None
 
     def _wants_subtitles(self):
-        # Sans ffmpeg, impossible de les intégrer ; un MP3 n'en a pas l'usage.
+        # Sans ffmpeg, impossible de les intégrer ; l'audio seul n'en a pas l'usage.
         return (self.with_subtitles and self.config["subtitles"] and bool(self.tools.ffmpeg)
                 and self.job.preset != "audio")
 
@@ -471,7 +477,7 @@ class YtdlpDownload:
         if tools.ffmpeg:
             command += ["--ffmpeg-location", tools.ffmpeg]
             if audio_only:
-                command += ["-x", "--audio-format", "mp3", "--audio-quality", "0"]
+                command += ["-x", "--audio-format", AUDIO_FORMAT, "--audio-quality", "0"]
             else:
                 command += ["-S", SORT, "--merge-output-format", "mp4/mkv"]
         if self._wants_subtitles():
@@ -537,7 +543,7 @@ class YtdlpDownload:
                 if status == "finished":
                     self.streams_done += 1
                     if self.streams_done >= self.streams:
-                        self.stage = "Conversion en MP3…" if self.job.preset == "audio" else "Fusion des pistes…"
+                        self.stage = "Extraction du son…" if self.job.preset == "audio" else "Fusion des pistes…"
                     return
                 self.size = total or estimate
                 self.downloaded = done or 0
